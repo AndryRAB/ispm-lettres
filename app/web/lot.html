@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block titre %}Lot — ISPM Lettres{% endblock %}
+{% block contenu %}
+<div class="fil"><a href="/lots">← Génération en lot</a></div>
+<h1>{{ m.titre if m else lot.modele_id }} <small>— {{ lot.fichier }}</small></h1>
+
+{% if lot.etat == 'analyse' %}
+  {% set a = lot.analyse %}
+  {% set nb_err = a.lignes | selectattr('erreurs') | list | length %}
+
+  {% if a.absentes %}
+  <p class="alerte">Colonnes obligatoires introuvables dans le fichier : <b>{{ a.absentes | join(', ') }}</b>.
+    Ajoutez-les (intitulés du <a href="/lots/modele/{{ lot.modele_id }}.xlsx">fichier modèle</a>) puis renvoyez le fichier.</p>
+  {% endif %}
+
+  <div class="bilan-lot">
+    <div><b>{{ a.lignes | length }}</b><span>lignes lues</span></div>
+    <div class="ok"><b>{{ a.nb_ok }}</b><span>prêtes</span></div>
+    <div class="{{ 'ko' if nb_err }}"><b>{{ nb_err }}</b><span>avec erreurs (ignorées)</span></div>
+  </div>
+
+  <p class="aide">Colonnes reconnues :
+    {% for entete, nom in a.colonnes %}<code>{{ entete }}</code>{{ ', ' if not loop.last }}{% endfor %}.
+    {% if a.ignorees %}Ignorées : {% for e in a.ignorees %}<code>{{ e }}</code>{{ ', ' if not loop.last }}{% endfor %}.{% endif %}
+  </p>
+
+  {% if a.nb_ok %}
+  <form method="post" action="/lots/{{ lot.id }}/generer" class="options-lot">
+    <fieldset class="grille">
+      <legend>Options</legend>
+      <label class="l-demi">Date des lettres <small class="aide">(si pas de colonne « Date de la lettre »)</small>
+        <input type="date" name="date_lettre" value="{{ aujourdhui }}"></label>
+      <label class="l-demi">Signataire <small class="aide">(si pas de colonne « Signataire »)</small>
+        <select name="signataire">
+          {% for s in parametres.signataires %}
+          <option value="{{ s.id }}" {{ 'selected' if m and s.id == m.signataire_defaut }}>{{ s.titre }} — {{ s.nom }}</option>
+          {% endfor %}
+        </select></label>
+      <div class="l-pleine choix-mode">
+        <label class="case"><input type="radio" name="mode" value="numeroter" checked>
+          <span><b>Enregistrer et numéroter</b> — chaque lettre reçoit sa référence et entre au registre</span></label>
+        <label class="case"><input type="radio" name="mode" value="brouillon">
+          <span><b>Brouillons</b> — sans numéro ni enregistrement, pour relecture</span></label>
+      </div>
+      <div class="l-pleine choix-formats">
+        <span class="aide">Contenu de l'archive ZIP :</span>
+        <label class="case"><input type="checkbox" name="fusion" value="1" checked> Un PDF unique (impression)</label>
+        <label class="case"><input type="checkbox" name="pdf" value="1" checked> Un PDF par lettre</label>
+        <label class="case"><input type="checkbox" name="docx" value="1"> Un Word par lettre</label>
+      </div>
+    </fieldset>
+    <div class="barre-actions">
+      <button class="btn primaire large">Générer {{ a.nb_ok }} lettre{{ 's' if a.nb_ok > 1 }}</button>
+      <a class="btn" href="/lots?modele={{ lot.modele_id }}">Envoyer un autre fichier</a>
+    </div>
+  </form>
+  {% endif %}
+
+  <table class="registre lignes-lot">
+    <thead><tr><th>Ligne</th><th>Lettre</th><th>Statut</th></tr></thead>
+    <tbody>
+    {% for r in a.lignes %}
+      <tr class="{{ 'ligne-ko' if r.erreurs }}">
+        <td class="ref">{{ r.ligne }}</td>
+        <td>{{ r.libelle }}</td>
+        <td>{% if r.erreurs %}<span class="ko">{{ r.erreurs | join(' · ') }}</span>{% else %}<span class="ok">✓ prête</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+{% else %}
+  <div class="suivi-lot" id="suivi" data-lot="{{ lot.id }}" data-etat="{{ lot.etat }}">
+    <div class="barre-progres"><div id="progres" style="width: {{ (100 * lot.faits / lot.total) | round if lot.total else (100 if lot.etat == 'termine' else 0) }}%"></div></div>
+    <p id="etat-texte">
+      {% if lot.etat == 'en_cours' %}Génération en cours… {{ lot.faits }} / {{ lot.total }}
+      {% elif lot.etat == 'termine' %}{{ lot.reussies }} lettre{{ 's' if lot.reussies != 1 }} générée{{ 's' if lot.reussies != 1 }}.
+      {% else %}{{ lot.message }}{% endif %}
+    </p>
+    <div class="boutons" id="actions-fin" {{ 'hidden' if lot.etat != 'termine' }}>
+      {% if zip_dispo %}<a class="btn primaire large" href="/lots/{{ lot.id }}/zip">Télécharger l'archive ZIP</a>{% endif %}
+      <a class="btn large" href="/historique?lot={{ lot.id }}">Voir les lettres au registre</a>
+    </div>
+    {% if lot.etat == 'termine' and not zip_dispo %}<p class="aide">L'archive de ce lot a expiré (conservation 30 jours) ; les lettres numérotées restent téléchargeables une à une depuis le registre.</p>{% endif %}
+    <p class="aide">L'archive contient aussi <code>Rapport.csv</code> : le statut de chaque ligne du fichier et la référence attribuée.</p>
+  </div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const suivi = document.getElementById("suivi");
+  if (!suivi || suivi.dataset.etat !== "en_cours") return;
+  const id = suivi.dataset.lot;
+  async function sonder() {
+    try {
+      const r = await fetch(`/api/lots/${id}/etat`);
+      const d = await r.json();
+      const pc = d.total ? Math.round(100 * d.faits / d.total) : 0;
+      document.getElementById("progres").style.width = pc + "%";
+      if (d.etat === "en_cours") {
+        document.getElementById("etat-texte").textContent = d.message || `Génération en cours… ${d.faits} / ${d.total}`;
+        setTimeout(sonder, 1000);
+      } else {
+        location.reload();
+      }
+    } catch (e) { setTimeout(sonder, 3000); }
+  }
+  sonder();
+})();
+</script>
+{% endblock %}

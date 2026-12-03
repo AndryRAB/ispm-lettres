@@ -1,0 +1,145 @@
+{
+  "$schema": "./_schema.json",
+  "format": "ispm-gabarit/1",
+  "id": "attestation-reussite",
+  "ordre": 70,
+  "titre": "Attestation de réussite",
+  "description": "Atteste la validation d'un niveau d'études, avec mention et moyenne éventuelles.",
+  "categorie": "etudiant",
+  "genre": "attestation",
+  "service": "SCOL",
+  "signataire_defaut": "dpaq",
+  "titre_document": "Attestation de réussite",
+  "libelle": "Attestation de réussite {{ niveau }} {{ annee_universitaire }} — {{ nom | nom }} {{ prenoms }}",
+  "champs": [
+    {
+      "nom": "civilite",
+      "label": "Civilité",
+      "type": "choix",
+      "options": [
+        "Monsieur",
+        "Madame",
+        "Mademoiselle"
+      ],
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "nom",
+      "label": "Nom",
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "prenoms",
+      "label": "Prénoms",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "date_naissance",
+      "label": "Date de naissance",
+      "type": "date",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "lieu_naissance",
+      "label": "Lieu de naissance",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "matricule",
+      "label": "N° matricule",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "niveau",
+      "label": "Niveau validé",
+      "type": "choix",
+      "options": [
+        "Licence 1",
+        "Licence 2",
+        "Licence 3",
+        "Master 1",
+        "Master 2"
+      ],
+      "requis": true,
+      "largeur": "demi"
+    },
+    {
+      "nom": "parcours",
+      "label": "Mention / parcours",
+      "requis": true,
+      "largeur": "demi",
+      "suggestions": [
+        "ESIIA",
+        "IGGLIA",
+        "IMTICIA",
+        "ISAIA"
+      ]
+    },
+    {
+      "nom": "annee_universitaire",
+      "label": "Année universitaire",
+      "defaut": "@annee_universitaire",
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "session",
+      "label": "Session",
+      "type": "choix",
+      "options": [
+        "en première session",
+        "en session de rattrapage"
+      ],
+      "largeur": "tiers"
+    },
+    {
+      "nom": "date_deliberation",
+      "label": "Date de délibération",
+      "type": "date",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "mention_obtenue",
+      "label": "Mention",
+      "type": "choix",
+      "options": [
+        "Sans mention",
+        "Passable",
+        "Assez bien",
+        "Bien",
+        "Très bien"
+      ],
+      "largeur": "demi"
+    },
+    {
+      "nom": "moyenne",
+      "label": "Moyenne générale (ex. 14,25/20)",
+      "largeur": "demi"
+    },
+    {
+      "nom": "complement",
+      "label": "Mention complémentaire (facultatif)",
+      "type": "texte_long",
+      "defaut": "La présente attestation est délivrée à titre provisoire, en attendant la délivrance du relevé de notes officiel."
+    }
+  ],
+  "corps": [
+    "Je soussigné{{ gs.e }}, **{{ signataire.nom }}**, {{ signataire.fonction }}, atteste que {{ civilite }} **{{ nom | nom }}{% if prenoms %} {{ prenoms }}{% endif %}**{% if date_naissance %}, {{ g.né }} le {{ date_naissance | date_fr }}{% if lieu_naissance %} à {{ lieu_naissance }}{% endif %}{% endif %}{% if matricule %}, numéro matricule **{{ matricule }}**{% endif %}{% if date_naissance or matricule %},{% endif %} a validé le niveau **{{ niveau }}** — {{ parcours }} au titre de l'année universitaire **{{ annee_universitaire }}**{% if session %}, {{ session }}{% endif %}{% if date_deliberation %} (délibération du jury du {{ date_deliberation | date_fr }}){% endif %}{% if mention_obtenue and mention_obtenue != 'Sans mention' %}, avec la mention **{{ mention_obtenue }}**{% endif %}{% if moyenne %} et une moyenne générale de **{{ moyenne }}**{% endif %}.",
+    {
+      "si": "complement",
+      "alors": "{{ complement }}"
+    },
+    "En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit."
+  ],
+  "exemple": {
+    "civilite": "Monsieur",
+    "nom": "Rakotomalala",
+    "prenoms": "Hery",
+    "niveau": "Licence 3",
+    "parcours": "ISAIA",
+    "mention_obtenue": "Assez bien",
+    "moyenne": "13,10/20"
+  }
+}

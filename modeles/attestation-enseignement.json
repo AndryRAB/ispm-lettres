@@ -1,0 +1,87 @@
+{
+  "$schema": "./_schema.json",
+  "format": "ispm-gabarit/1",
+  "id": "attestation-enseignement",
+  "ordre": 50,
+  "titre": "Attestation d'enseignement (volume horaire)",
+  "description": "Liste les enseignements assurés par un enseignant sur une année universitaire.",
+  "categorie": "rh",
+  "genre": "attestation",
+  "service": "RH",
+  "signataire_defaut": "dpaq",
+  "titre_document": "Attestation d'enseignement",
+  "libelle": "Attestation d'enseignement {{ annee_universitaire }} — {{ nom | nom }} {{ prenoms }}",
+  "champs": [
+    {
+      "nom": "civilite",
+      "label": "Civilité",
+      "type": "choix",
+      "options": [
+        "Monsieur",
+        "Madame"
+      ],
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "nom",
+      "label": "Nom",
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "prenoms",
+      "label": "Prénoms",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "statut",
+      "label": "Statut",
+      "type": "choix",
+      "largeur": "demi",
+      "options": [
+        "enseignant vacataire",
+        "enseignante vacataire",
+        "enseignant permanent",
+        "enseignante permanente"
+      ]
+    },
+    {
+      "nom": "annee_universitaire",
+      "label": "Année universitaire",
+      "defaut": "@annee_universitaire",
+      "requis": true,
+      "largeur": "demi"
+    },
+    {
+      "nom": "enseignements",
+      "label": "Enseignements assurés",
+      "type": "texte_long",
+      "requis": true,
+      "aide": "Une ligne par enseignement, ex. « Machine Learning — M1 ISAIA — 30 h »."
+    },
+    {
+      "nom": "volume_total",
+      "label": "Volume horaire total (heures)",
+      "type": "nombre",
+      "largeur": "demi"
+    }
+  ],
+  "corps": [
+    "Je soussigné{{ gs.e }}, **{{ signataire.nom }}**, {{ signataire.fonction }}, atteste que {{ civilite }} **{{ nom | nom }}{% if prenoms %} {{ prenoms }}{% endif %}**{% if statut %}, {{ statut }},{% endif %} a assuré au sein de notre établissement, au titre de l'année universitaire **{{ annee_universitaire }}**, les enseignements suivants :",
+    {
+      "liste": "enseignements"
+    },
+    {
+      "si": "volume_total",
+      "alors": "soit un volume horaire total de **{{ volume_total }} heures**."
+    },
+    "En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit."
+  ],
+  "exemple": {
+    "civilite": "Monsieur",
+    "nom": "Randria",
+    "enseignements": "Machine Learning — M1 ISAIA — 30 h\nAI Engineering — M2 ESIIA — 24 h",
+    "volume_total": "54"
+  }
+}

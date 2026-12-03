@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>{{ lettre.titre_document or lettre.objet or "Lettre" }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 20mm 24mm 22mm;
+    @bottom-center { content: element(pied); width: 100%; vertical-align: top; padding-top: 3mm; }
+  }
+  :root { --c: {{ p.couleur or "#1F3A68" }}; }
+  html { font-family: "Liberation Serif", "Times New Roman", serif; font-size: 12pt; color: #111; }
+  body { margin: 0; line-height: 1.45; }
+
+  .entete { display: flex; align-items: center; gap: 5mm; padding-bottom: 3mm;
+            border-bottom: 1.6pt solid var(--c); }
+  .entete img { height: 24mm; width: auto; }
+  .entete .sigle-box { width: 24mm; height: 24mm; border: 1.5pt solid var(--c); color: var(--c);
+            display: flex; align-items: center; justify-content: center;
+            font: 700 13pt "Liberation Sans", Arial, sans-serif; }
+  .entete .inst { font-family: "Liberation Sans", Arial, sans-serif; }
+  .entete .nom { font-size: 13.5pt; font-weight: 700; color: var(--c); text-transform: uppercase;
+                 letter-spacing: .02em; line-height: 1.2; }
+  .entete .devise { font-size: 9pt; font-style: italic; color: #555; margin-top: 1mm; }
+  .entete .contact { font-size: 8.5pt; color: #444; margin-top: 1mm; }
+
+  .meta { display: flex; justify-content: space-between; margin-top: 7mm; font-size: 11pt; }
+  .meta .ref { font-weight: 700; }
+
+  .destinataire { margin: 9mm 0 0 auto; width: 82mm; }
+  .objet { margin-top: 10mm; }
+  .objet b { text-decoration: underline; }
+
+  .titre-doc { margin: 14mm 0 9mm; text-align: center; font: 700 17pt "Liberation Sans", Arial, sans-serif;
+               letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .titre-doc span { border-bottom: 1.4pt solid var(--c); padding-bottom: 1.2mm; }
+
+  .corps { margin-top: 8mm; text-align: justify; hyphens: manual; }
+  .corps p { margin: 0 0 3.6mm; }
+  .attestation .corps p { text-indent: 10mm; margin-bottom: 4.5mm; line-height: 1.6; }
+  .corps ul { margin: 0 0 3.6mm 6mm; padding-left: 5mm; }
+  .corps li { margin-bottom: 1.2mm; }
+
+  .signature { margin: 12mm 0 0 auto; width: 85mm; text-align: center; page-break-inside: avoid; }
+  .signature .titre { font-weight: 700; }
+  .signature .espace { height: 24mm; }
+  .signature .nom { font-weight: 700; }
+
+  .pied { position: running(pied); font: 8pt "Liberation Sans", Arial, sans-serif; color: #555;
+          text-align: center; border-top: .6pt solid #bbb; padding-top: 1.5mm; width: 100%; }
+
+  /* Aperçu dans le navigateur : feuille A4 simulée */
+  body.apercu { background: #e9ebef; padding: 18px 0; }
+  body.apercu .feuille { background: #fff; width: 210mm; min-height: 297mm; margin: 0 auto;
+          box-sizing: border-box; padding: 16mm 20mm 14mm 22mm; box-shadow: 0 2px 12px rgba(0,0,0,.18);
+          display: flex; flex-direction: column; }
+  body.apercu .contenu { flex: 1; }
+  body.apercu .pied { position: static; margin-top: 8mm; order: 2; }
+</style>
+</head>
+<body class="{{ 'apercu' if apercu else '' }}">
+<div class="feuille {{ lettre.genre }}">
+  <div class="pied">
+    {{ p.institution_nom }}{% if p.adresse %} — {{ p.adresse }}{% endif %}<br>
+    {% set contacts = [p.telephone and ('Tél. ' ~ p.telephone), p.email, p.site] | select | list %}
+    {{ contacts | join(' · ') }}
+  </div>
+  <div class="contenu">
+    <div class="entete">
+      {% if logo %}<img src="{{ logo }}" alt="">{% else %}<div class="sigle-box">{{ p.institution_sigle }}</div>{% endif %}
+      <div class="inst">
+        <div class="nom">{{ p.institution_nom }}</div>
+        {% if p.institution_devise %}<div class="devise">{{ p.institution_devise }}</div>{% endif %}
+        <div class="contact">{{ [p.adresse, p.telephone and ('Tél. ' ~ p.telephone), p.email] | select | join(' · ') }}</div>
+      </div>
+    </div>
+
+    <div class="meta">
+      <div class="ref">{{ reference }}</div>
+      <div class="date">{{ lettre.lieu_date }}</div>
+    </div>
+
+    {% if lettre.genre == "lettre" and lettre.destinataire %}
+      <div class="destinataire">{{ lettre.destinataire_html | safe }}</div>
+    {% endif %}
+
+    {% if lettre.genre == "lettre" and lettre.objet %}
+      <div class="objet"><b>Objet</b>&nbsp;: {{ lettre.objet }}</div>
+    {% endif %}
+
+    {% if lettre.titre_document %}
+      {% if lettre.genre == "lettre" and lettre.destinataire %}{% else %}
+      <div class="titre-doc"><span>{{ lettre.titre_document }}</span></div>
+      {% endif %}
+    {% endif %}
+    {% if lettre.genre != "lettre" and lettre.destinataire %}
+      <div class="destinataire" style="margin:0 0 4mm 0; width:auto">{{ lettre.destinataire_html | safe }}</div>
+    {% endif %}
+    {% if lettre.genre != "lettre" and lettre.objet %}
+      <div class="objet" style="margin-top:0"><b>Objet</b>&nbsp;: {{ lettre.objet }}</div>
+    {% endif %}
+
+    <div class="corps">{{ lettre.corps_html | safe }}</div>
+
+    <div class="signature">
+      <div class="titre">{{ lettre.signataire.titre }}</div>
+      <div class="espace"></div>
+      <div class="nom">{{ lettre.signataire.nom }}</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

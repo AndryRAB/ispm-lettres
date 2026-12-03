@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion — ISPM Lettres</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="ecran-connexion">
+  <form class="carte-connexion" method="post" action="/connexion">
+    <div class="marque grande"><span class="pastille">ISPM</span><span>Lettres</span></div>
+    <p class="sous-titre">Génération des courriers et attestations</p>
+    {% if not configuree %}
+      <p class="alerte">Aucun mot de passe n'est configuré. Renseignez <code>APP_PASSWORD_HASH</code> dans le fichier <code>.env</code> du serveur.</p>
+    {% endif %}
+    {% if erreur %}<p class="alerte">{{ erreur }}</p>{% endif %}
+    <label>Identifiant<input name="utilisateur" autocomplete="username" required autofocus></label>
+    <label>Mot de passe<input name="mot_de_passe" type="password" autocomplete="current-password" required></label>
+    <button class="btn primaire large">Se connecter</button>
+  </form>
+</body>
+</html>

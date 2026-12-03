@@ -1,0 +1,45 @@
+{
+  "$schema": "./_schema.json",
+  "format": "ispm-gabarit/1",
+  "id": "lettre-officielle",
+  "ordre": 10,
+  "titre": "Lettre officielle",
+  "description": "Courrier officiel libre à en-tête ISPM — l'IA peut rédiger le corps à partir de quelques mots.",
+  "categorie": "admin",
+  "genre": "lettre",
+  "service": "DIR",
+  "libelle": "Lettre — {{ objet }}",
+  "champs": [
+    {
+      "nom": "destinataire",
+      "label": "Destinataire",
+      "type": "texte_long",
+      "requis": true,
+      "aide": "Une ligne par ligne d'adresse (ex. « Monsieur le Directeur Général » puis l'organisme et la ville)."
+    },
+    {
+      "nom": "objet",
+      "label": "Objet",
+      "requis": true
+    },
+    {
+      "nom": "corps",
+      "label": "Corps de la lettre",
+      "type": "texte_long",
+      "requis": true,
+      "ia": true,
+      "aide": "Appellation, paragraphes et formule de politesse. **gras**, *italique*, « - » pour une liste."
+    }
+  ],
+  "destinataire": "{{ destinataire }}",
+  "objet": "{{ objet }}",
+  "corps": [
+    "{{ corps }}"
+  ],
+  "consigne_ia": "Rédige le corps complet d'une lettre officielle : appellation adaptée au destinataire (ex. « Monsieur le Directeur, »), paragraphes clairs, puis formule de politesse finale.",
+  "exemple": {
+    "destinataire": "Monsieur le Président\nUniversité d'Antananarivo",
+    "objet": "Demande de partenariat",
+    "corps": "Monsieur le Président,\n\nJ'ai l'honneur de …\n\nVeuillez agréer, Monsieur le Président, l'expression de ma haute considération."
+  }
+}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}Registre — ISPM Lettres{% endblock %}
+{% block contenu %}
+<h1>Registre des lettres</h1>
+{% if lot %}<p class="succes">Lettres du lot du {{ lot.cree_le | jj_mm_aaaa }} — {{ lot.titre }} ({{ lot.fichier }}). <a href="/historique">Tout le registre</a> · <a href="/lots/{{ lot.id }}">Le lot</a></p>{% endif %}
+<form class="recherche" method="get">
+  <input name="q" value="{{ q }}" placeholder="Rechercher un nom, une référence, un objet…" autofocus>
+  <button class="btn">Rechercher</button>
+  {% if q %}<a class="btn discret" href="/historique">Effacer</a>{% endif %}
+</form>
+{% if lettres %}
+<table class="registre">
+  <thead><tr><th>Référence</th><th>Lettre</th><th>Modèle</th><th>Créée le</th><th>Par</th><th></th></tr></thead>
+  <tbody>
+  {% for l in lettres %}
+    <tr>
+      <td class="ref">{{ l.reference }}</td>
+      <td><a href="/lettres/{{ l.id }}">{{ l.libelle }}</a></td>
+      <td class="modele">{{ modeles[l.modele_id].titre if l.modele_id in modeles else l.modele_id }}</td>
+      <td class="date">{{ l.cree_le | jj_mm_aaaa }}</td>
+      <td class="modele">{{ l.auteur or '' }}</td>
+      <td class="actions">
+        <a href="/lettres/{{ l.id }}/pdf">PDF</a> · <a href="/lettres/{{ l.id }}/docx">Word</a> ·
+        <a href="/nouvelle/{{ l.modele_id }}?depuis={{ l.id }}">Dupliquer</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vide">{{ "Aucun résultat." if q else "Aucune lettre enregistrée pour l'instant." }}</p>
+{% endif %}
+{% endblock %}

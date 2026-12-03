@@ -1,0 +1,101 @@
+{
+  "$schema": "./_schema.json",
+  "format": "ispm-gabarit/1",
+  "id": "attestation-inscription",
+  "ordre": 60,
+  "titre": "Attestation d'inscription",
+  "description": "Certifie l'inscription régulière d'un étudiant pour l'année universitaire.",
+  "categorie": "etudiant",
+  "genre": "attestation",
+  "service": "SCOL",
+  "signataire_defaut": "dpaq",
+  "titre_document": "Attestation d'inscription",
+  "libelle": "Attestation d'inscription {{ annee_universitaire }} — {{ nom | nom }} {{ prenoms }}",
+  "champs": [
+    {
+      "nom": "civilite",
+      "label": "Civilité",
+      "type": "choix",
+      "options": [
+        "Monsieur",
+        "Madame",
+        "Mademoiselle"
+      ],
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "nom",
+      "label": "Nom",
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "prenoms",
+      "label": "Prénoms",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "date_naissance",
+      "label": "Date de naissance",
+      "type": "date",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "lieu_naissance",
+      "label": "Lieu de naissance",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "matricule",
+      "label": "N° matricule",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "niveau",
+      "label": "Niveau",
+      "type": "choix",
+      "options": [
+        "Licence 1",
+        "Licence 2",
+        "Licence 3",
+        "Master 1",
+        "Master 2"
+      ],
+      "requis": true,
+      "largeur": "demi"
+    },
+    {
+      "nom": "parcours",
+      "label": "Mention / parcours",
+      "requis": true,
+      "largeur": "demi",
+      "suggestions": [
+        "ESIIA",
+        "IGGLIA",
+        "IMTICIA",
+        "ISAIA"
+      ]
+    },
+    {
+      "nom": "annee_universitaire",
+      "label": "Année universitaire",
+      "defaut": "@annee_universitaire",
+      "requis": true,
+      "largeur": "demi"
+    }
+  ],
+  "corps": [
+    "Je soussigné{{ gs.e }}, **{{ signataire.nom }}**, {{ signataire.fonction }}, certifie que {{ civilite }} **{{ nom | nom }}{% if prenoms %} {{ prenoms }}{% endif %}**{% if date_naissance %}, {{ g.né }} le {{ date_naissance | date_fr }}{% if lieu_naissance %} à {{ lieu_naissance }}{% endif %}{% endif %}{% if matricule %}, numéro matricule **{{ matricule }}**{% endif %}{% if date_naissance or matricule %},{% endif %} est régulièrement inscrit{{ g.e }} en **{{ niveau }}** — {{ parcours }} à l'Institut Supérieur Polytechnique de Madagascar au titre de l'année universitaire **{{ annee_universitaire }}**.",
+    "En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit."
+  ],
+  "exemple": {
+    "civilite": "Mademoiselle",
+    "nom": "Rasoa",
+    "prenoms": "Fanja",
+    "date_naissance": "2005-03-12",
+    "lieu_naissance": "Antsirabe",
+    "niveau": "Licence 2",
+    "parcours": "IGGLIA"
+  }
+}

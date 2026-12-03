@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titre %}{{ l.reference }} — ISPM Lettres{% endblock %}
+{% block classe_main %}editeur{% endblock %}
+{% block contenu %}
+<section class="colonne-form">
+  <div class="fil"><a href="/historique">← Registre</a></div>
+  <p class="ref-grande">{{ l.reference }}</p>
+  <h1>{{ l.libelle }}</h1>
+  <p class="description">{{ m.titre if m else l.modele_id }} · créée le {{ l.cree_le | jj_mm_aaaa }}{% if l.auteur %} par {{ l.auteur }}{% endif %}{% if l.modifie_le != l.cree_le %} · modifiée le {{ l.modifie_le | jj_mm_aaaa }}{% endif %}</p>
+
+  <div class="telechargements">
+    <a class="btn primaire large" href="/lettres/{{ l.id }}/pdf">Télécharger le PDF</a>
+    <a class="btn large" href="/lettres/{{ l.id }}/docx">Télécharger le Word</a>
+    <a class="btn large" href="/lettres/{{ l.id }}/pdf?inline=1" target="_blank" rel="noopener">Ouvrir le PDF pour imprimer</a>
+  </div>
+
+  <div class="boutons secondaires">
+    {% if m %}
+      <a class="btn" href="/lettres/{{ l.id }}/modifier">Modifier</a>
+      <a class="btn" href="/nouvelle/{{ l.modele_id }}?depuis={{ l.id }}">Dupliquer (nouveau numéro)</a>
+    {% endif %}
+    {% if droits.peut('supprimer') %}
+    <form method="post" action="/lettres/{{ l.id }}/supprimer"
+          onsubmit="return confirm('Supprimer définitivement {{ l.reference }} du registre ?')">
+      <button class="btn danger">Supprimer</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if l.corps_personnalise %}<p class="aide">Le texte de cette lettre a été retouché à la main.</p>{% endif %}
+</section>
+<section class="colonne-apercu">
+  <div class="cadre-apercu"><iframe id="apercu" src="/lettres/{{ l.id }}/apercu" title="Aperçu"></iframe></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/editeur.js"></script>{% endblock %}

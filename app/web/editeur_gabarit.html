@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }} — Gabarit — ISPM Lettres{% endblock %}
+{% block classe_main %}editeur{% endblock %}
+{% block contenu %}
+<section class="colonne-form">
+  <div class="fil"><a href="/modeles">← Modèles</a></div>
+  <h1>{{ titre }} <small>— gabarit JSON</small></h1>
+
+  {% if ia_active %}
+  <details class="carte-ia" id="bloc-ia">
+    <summary>✦ Construire le gabarit à partir d'une lettre existante</summary>
+    <p class="aide">Collez le texte d'une lettre déjà rédigée (copiée depuis Word ou un PDF). L'IA repère les parties variables, en fait des champs et produit le gabarit ; vérifiez-le ensuite dans l'aperçu.</p>
+    <textarea id="ia-lettre" rows="9" placeholder="Collez ici une lettre exemple…"></textarea>
+    <input id="ia-consigne" placeholder="Précisions (facultatif) : ex. « catégorie RH, signée par le Recteur, ajouter un champ pour le numéro de CIN »">
+    <div class="boutons"><button type="button" class="btn ia" id="ia-generer">✦ Générer le gabarit</button><span class="etat" id="ia-etat"></span></div>
+  </details>
+  {% endif %}
+
+  <div class="outils-gabarit">
+    <span class="aide">Ajouter :</span>
+    <button type="button" class="btn petit" data-ajout="champ">Champ</button>
+    <button type="button" class="btn petit" data-ajout="champ_date">Champ date</button>
+    <button type="button" class="btn petit" data-ajout="champ_choix">Champ choix</button>
+    <button type="button" class="btn petit" data-ajout="paragraphe">Paragraphe</button>
+    <button type="button" class="btn petit" data-ajout="si">Paragraphe conditionnel</button>
+    <button type="button" class="btn petit" data-ajout="liste">Liste</button>
+    <button type="button" class="btn petit discret" id="formater">Mettre en forme</button>
+  </div>
+
+  <textarea id="json" spellcheck="false" wrap="off">{{ texte }}</textarea>
+
+  <div id="diagnostic" class="diagnostic"></div>
+
+  <div class="barre-actions">
+    <button type="button" class="btn primaire" id="enregistrer">Enregistrer le modèle</button>
+    <button type="button" class="btn" id="telecharger">Télécharger le JSON</button>
+    {% if id_origine %}<a class="btn discret" href="/nouvelle/{{ id_origine }}">Utiliser ce modèle →</a>{% endif %}
+  </div>
+
+  <details class="aide-gabarit">
+    <summary>Aide-mémoire du format</summary>
+    <table>
+      <tr><th>Clé</th><th>Rôle</th></tr>
+      <tr><td><code>id</code></td><td>identifiant unique et nom du fichier : minuscules, chiffres, tirets</td></tr>
+      <tr><td><code>titre</code>, <code>description</code></td><td>nom et explication affichés à l'accueil</td></tr>
+      <tr><td><code>categorie</code></td><td>{% for k, v in categories.items() %}<code>{{ k }}</code> {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</td></tr>
+      <tr><td><code>genre</code></td><td>{% for k, v in genres.items() %}<code>{{ k }}</code> {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</td></tr>
+      <tr><td><code>service</code></td><td>code de la référence (DIR, RH, SCOL…) — numérotation séparée par service</td></tr>
+      <tr><td><code>signataire_defaut</code></td><td>{% for s in parametres.signataires %}<code>{{ s.id }}</code> {{ s.titre }}{{ ' · ' if not loop.last }}{% endfor %}</td></tr>
+      <tr><td><code>titre_document</code></td><td>grand titre (attestation, note)</td></tr>
+      <tr><td><code>destinataire</code>, <code>objet</code></td><td>pour une lettre ; <code>destinataire</code> peut être une liste de lignes</td></tr>
+      <tr><td><code>libelle</code></td><td>libellé dans le registre</td></tr>
+      <tr><td><code>champs</code></td><td><code>nom</code>, <code>label</code>, <code>type</code> (texte, texte_long, date, heure, nombre, choix), <code>requis</code>, <code>defaut</code> (<code>@aujourdhui</code>, <code>@annee_universitaire</code>), <code>options</code>, <code>suggestions</code>, <code>aide</code>, <code>ia</code>, <code>largeur</code> (pleine, demi, tiers)</td></tr>
+      <tr><td><code>corps</code></td><td>liste de blocs :<br>
+        <code>"Paragraphe avec {{ '{{' }} nom | nom {{ '}}' }}"</code><br>
+        <code>{"si": "champ", "alors": "…", "sinon": "…"}</code> — selon que le champ est rempli<br>
+        <code>{"si": "civilite", "egal": "Madame", "alors": "…"}</code><br>
+        <code>{"liste": "champ"}</code> — une puce par ligne saisie<br>
+        <code>{"puces": ["…", "…"]}</code> — puces fixes</td></tr>
+      <tr><td><code>consigne_ia</code></td><td>consigne de l'assistant pour les champs <code>"ia": true</code></td></tr>
+      <tr><td><code>exemple</code></td><td>valeurs de l'aperçu ci-contre</td></tr>
+      <tr><th colspan="2">Dans les textes</th></tr>
+      <tr><td><code>{{ '{{' }} champ {{ '}}' }}</code></td><td>valeur saisie ; filtres : {% for k, v in filtres.items() %}<code>| {{ k }}</code> {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</td></tr>
+      <tr><td><code>{{ '{{' }} signataire.nom {{ '}}' }}</code></td><td>aussi <code>.titre</code>, <code>.fonction</code></td></tr>
+      <tr><td><code>{{ '{{' }} g.e {{ '}}' }}</code></td><td>accords selon la civilité : <code>g.e</code>, <code>g.né</code>, <code>g.il</code>, <code>g.le</code>, <code>g.étudiant</code> ; <code>gs.e</code> pour le signataire</td></tr>
+      <tr><td><code>{{ '{%' }} if champ {{ '%}' }}…{{ '{%' }} endif {{ '%}' }}</code></td><td>partie facultative au milieu d'une phrase</td></tr>
+      <tr><td><code>**gras**</code>, <code>*italique*</code>, <code>\n</code></td><td>mise en forme et saut de ligne</td></tr>
+    </table>
+  </details>
+</section>
+<section class="colonne-apercu">
+  <div class="cadre-apercu"><iframe id="apercu" title="Aperçu du gabarit"></iframe></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.ID_ORIGINE = {{ id_origine | tojson }};</script>
+<script src="/static/editeur.js"></script>
+<script src="/static/gabarit.js"></script>
+{% endblock %}

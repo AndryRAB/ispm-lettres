@@ -1,0 +1,27 @@
+{
+  "$schema": "./_schema.json",
+  "format": "ispm-gabarit/1",
+  "id": "nouveau-modele",
+  "ordre": 100,
+  "titre": "Nouveau modèle",
+  "description": "Une phrase qui explique à quoi sert ce modèle (affichée sur la page d'accueil).",
+  "categorie": "admin",
+  "genre": "attestation",
+  "service": "DIR",
+  "signataire_defaut": "dpaq",
+  "titre_document": "Attestation",
+  "libelle": "Attestation — {{ nom | nom }} {{ prenoms }}",
+  "champs": [
+    { "nom": "civilite", "label": "Civilité", "type": "choix", "options": ["Monsieur", "Madame", "Mademoiselle"], "requis": true, "largeur": "tiers" },
+    { "nom": "nom", "label": "Nom", "requis": true, "largeur": "tiers" },
+    { "nom": "prenoms", "label": "Prénoms", "largeur": "tiers" },
+    { "nom": "precisions", "label": "Précisions (facultatif)", "type": "texte_long", "ia": true, "aide": "Texte libre ajouté après le premier paragraphe." }
+  ],
+  "corps": [
+    "Je soussigné{{ gs.e }}, **{{ signataire.nom }}**, {{ signataire.fonction }}, atteste que {{ civilite }} **{{ nom | nom }}{% if prenoms %} {{ prenoms }}{% endif %}** …",
+    { "si": "precisions", "alors": "{{ precisions }}" },
+    "En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit."
+  ],
+  "consigne_ia": "Consigne donnée à l'assistant IA pour les champs marqués \"ia\": true.",
+  "exemple": { "civilite": "Madame", "nom": "Rakoto", "prenoms": "Voahangy" }
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "./_schema.json",
+  "format": "ispm-gabarit/1",
+  "id": "presentation-stage",
+  "ordre": 90,
+  "titre": "Lettre de présentation pour stage",
+  "description": "Présente un étudiant à une entreprise ou une administration pour un stage.",
+  "categorie": "etudiant",
+  "genre": "lettre",
+  "service": "SCOL",
+  "signataire_defaut": "dpaq",
+  "libelle": "Présentation stage — {{ nom | nom }} {{ prenoms }} → {{ destinataire.splitlines()[0] if destinataire else '' }}",
+  "champs": [
+    {
+      "nom": "destinataire",
+      "label": "Organisme d'accueil",
+      "type": "texte_long",
+      "requis": true,
+      "aide": "ex. « Monsieur le Directeur des Systèmes d'Information » puis l'organisme et la ville."
+    },
+    {
+      "nom": "appellation",
+      "label": "Appellation",
+      "defaut": "Madame, Monsieur,",
+      "largeur": "demi"
+    },
+    {
+      "nom": "civilite",
+      "label": "Civilité",
+      "type": "choix",
+      "options": [
+        "Monsieur",
+        "Madame",
+        "Mademoiselle"
+      ],
+      "requis": true,
+      "largeur": "demi"
+    },
+    {
+      "nom": "nom",
+      "label": "Nom",
+      "requis": true,
+      "largeur": "demi"
+    },
+    {
+      "nom": "prenoms",
+      "label": "Prénoms",
+      "largeur": "demi"
+    },
+    {
+      "nom": "niveau",
+      "label": "Niveau",
+      "type": "choix",
+      "options": [
+        "Licence 1",
+        "Licence 2",
+        "Licence 3",
+        "Master 1",
+        "Master 2"
+      ],
+      "requis": true,
+      "largeur": "demi"
+    },
+    {
+      "nom": "parcours",
+      "label": "Mention / parcours",
+      "requis": true,
+      "largeur": "demi",
+      "suggestions": [
+        "ESIIA",
+        "IGGLIA",
+        "IMTICIA",
+        "ISAIA"
+      ]
+    },
+    {
+      "nom": "duree",
+      "label": "Durée du stage",
+      "defaut": "deux (2) mois",
+      "largeur": "demi"
+    },
+    {
+      "nom": "date_debut",
+      "label": "À compter du (facultatif)",
+      "type": "date",
+      "largeur": "demi"
+    },
+    {
+      "nom": "theme",
+      "label": "Thème envisagé (facultatif)"
+    }
+  ],
+  "destinataire": "{{ destinataire }}",
+  "objet": "Demande de stage en faveur de {{ civilite }} {{ nom | nom }}{% if prenoms %} {{ prenoms }}{% endif %}",
+  "corps": [
+    "{{ appellation }}",
+    "L'Institut Supérieur Polytechnique de Madagascar (ISPM) a l'honneur de vous présenter {{ civilite }} **{{ nom | nom }}{% if prenoms %} {{ prenoms }}{% endif %}**, {{ g.étudiant }} en **{{ niveau }}** — {{ parcours }}, qui sollicite un stage au sein de votre organisme.",
+    "Ce stage, d'une durée de {{ duree }}{% if date_debut %} à compter du {{ date_debut | date_fr }}{% endif %}, fait partie intégrante de sa formation{% if theme %} et pourrait porter sur le thème suivant : *{{ theme }}*{% endif %}. Il lui permettra de mettre en pratique les connaissances acquises et de se familiariser avec le milieu professionnel.",
+    "Nous vous serions reconnaissants de bien vouloir réserver une suite favorable à sa demande. Notre établissement reste à votre disposition pour toute information complémentaire et pour l'établissement de la convention de stage.",
+    "Veuillez agréer, {{ appellation.strip().rstrip(',') }}, l'expression de nos salutations distinguées."
+  ],
+  "exemple": {
+    "destinataire": "Monsieur le Directeur des Systèmes d'Information\nTELMA Madagascar\nAntananarivo",
+    "civilite": "Monsieur",
+    "nom": "Andriamanana",
+    "niveau": "Licence 3",
+    "parcours": "IGGLIA"
+  }
+}

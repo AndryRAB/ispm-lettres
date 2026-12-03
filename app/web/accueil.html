@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Quelle lettre voulez-vous produire ?</h1>
+{% if droits and droits.aucun_acces %}
+<p class="alerte">Votre compte ({{ droits.groupes | join(', ') or 'aucun groupe' }}) n'a accès à aucun type de lettre. Demandez à l'administrateur de vous ajouter au bon groupe dans le portail.</p>
+{% endif %}
+{% for cle, liste in groupes.items() if liste %}
+<section class="groupe">
+  <h2 class="cat cat-{{ cle }}">{{ categories[cle] }}</h2>
+  <div class="grille-modeles">
+    {% for m in liste %}
+    <a class="carte-modele cat-{{ cle }}" href="/nouvelle/{{ m.id }}">
+      <strong>{{ m.titre }}</strong>
+      <span>{{ m.description }}</span>
+      {% if m.champs | selectattr('ia') | list and ia_active %}<em class="badge-ia">IA</em>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% if recentes %}
+<section class="groupe">
+  <h2>Dernières lettres <a class="lien-discret" href="/historique">tout le registre →</a></h2>
+  <table class="registre">
+    <tbody>
+    {% for l in recentes %}
+      <tr>
+        <td class="ref">{{ l.reference }}</td>
+        <td><a href="/lettres/{{ l.id }}">{{ l.libelle }}</a></td>
+        <td class="date">{{ l.cree_le | jj_mm_aaaa }}</td>
+        <td class="actions"><a href="/lettres/{{ l.id }}/pdf">PDF</a> · <a href="/lettres/{{ l.id }}/docx">Word</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

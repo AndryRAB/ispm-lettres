@@ -1,0 +1,109 @@
+{
+  "$schema": "./_schema.json",
+  "format": "ispm-gabarit/1",
+  "id": "lettre-recommandation",
+  "ordre": 80,
+  "titre": "Lettre de recommandation",
+  "description": "Recommandation d'un étudiant (master, stage, emploi, bourse) — rédigée par l'IA à partir de vos notes.",
+  "categorie": "etudiant",
+  "genre": "lettre",
+  "service": "DIR",
+  "signataire_defaut": "dpaq",
+  "libelle": "Recommandation — {{ nom | nom }} {{ prenoms }} ({{ finalite }})",
+  "champs": [
+    {
+      "nom": "destinataire",
+      "label": "Destinataire",
+      "type": "texte_long",
+      "defaut": "À qui de droit"
+    },
+    {
+      "nom": "civilite",
+      "label": "Civilité",
+      "type": "choix",
+      "options": [
+        "Monsieur",
+        "Madame",
+        "Mademoiselle"
+      ],
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "nom",
+      "label": "Nom",
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "prenoms",
+      "label": "Prénoms",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "niveau",
+      "label": "Niveau / diplôme",
+      "largeur": "demi",
+      "suggestions": [
+        "Licence 3",
+        "Master 1",
+        "Master 2",
+        "titulaire d'une Licence",
+        "titulaire d'un Master"
+      ]
+    },
+    {
+      "nom": "parcours",
+      "label": "Mention / parcours",
+      "largeur": "demi",
+      "suggestions": [
+        "ESIIA",
+        "IGGLIA",
+        "IMTICIA",
+        "ISAIA"
+      ]
+    },
+    {
+      "nom": "relation",
+      "label": "Votre lien avec l'étudiant",
+      "aide": "ex. « enseignant de Machine Learning et d'AI Engineering en M1 », « encadreur de son mémoire »"
+    },
+    {
+      "nom": "finalite",
+      "label": "Objet de la recommandation",
+      "requis": true,
+      "suggestions": [
+        "candidature en master",
+        "candidature en doctorat",
+        "demande de stage",
+        "candidature à un emploi",
+        "demande de bourse d'études"
+      ]
+    },
+    {
+      "nom": "points_forts",
+      "label": "Vos notes sur l'étudiant",
+      "type": "texte_long",
+      "aide": "Notes brutes : résultats, projets, qualités, anecdotes. L'IA s'en sert sans rien inventer."
+    },
+    {
+      "nom": "corps",
+      "label": "Texte de la lettre",
+      "type": "texte_long",
+      "requis": true,
+      "ia": true
+    }
+  ],
+  "destinataire": "{{ destinataire }}",
+  "objet": "Lettre de recommandation en faveur de {{ civilite }} {{ nom | nom }}{% if prenoms %} {{ prenoms }}{% endif %}",
+  "corps": [
+    "{{ corps }}"
+  ],
+  "consigne_ia": "Rédige une lettre de recommandation complète, sobre et convaincante, à partir des informations sur l'étudiant, du lien du signataire avec lui, de l'objet de la recommandation et des notes fournies. N'invente aucun fait, note, classement, projet ni chiffre absent de ces informations. Commence par une appellation adaptée au destinataire (« Madame, Monsieur, » si « À qui de droit ») et termine par une formule de politesse. Trois à cinq paragraphes.",
+  "exemple": {
+    "civilite": "Madame",
+    "nom": "Rakoto",
+    "finalite": "candidature en master",
+    "corps": "Madame, Monsieur,\n\n[Texte rédigé avec l'assistant IA]\n\nVeuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées."
+  }
+}

@@ -1,0 +1,29 @@
+# Déploiement sur le VPS à partir de l'image publiée par GitHub Actions
+# (pas de construction sur le serveur : utilisable depuis le Docker Manager de hPanel
+# ou le connecteur Hostinger). Les variables viennent du .env du projet.
+services:
+  lettres:
+    image: ghcr.io/andryrab/ispm-lettres:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      AUTH_MODE: ${AUTH_MODE:-authentik}
+      PORTAIL_URL: ${PORTAIL_URL:-https://tools.raboanary.me}
+      SECRET_KEY: ${SECRET_KEY:-}
+      APP_PASSWORD_HASH: ${APP_PASSWORD_HASH:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-sonnet-5-5}
+      TZ: Indian/Antananarivo
+    volumes:
+      - data:/app/data          # base SQLite, logo, archives des lots
+      - modeles:/app/modeles    # gabarits (initialisés depuis l'image au premier démarrage)
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.ispm-lettres.rule=Host(`${DOMAINE:-lettres.raboanary.me}`)
+      - traefik.http.routers.ispm-lettres.entrypoints=websecure
+      - traefik.http.routers.ispm-lettres.tls.certresolver=letsencrypt
+      - traefik.http.routers.ispm-lettres.middlewares=authentik@docker
+      - traefik.http.services.ispm-lettres.loadbalancer.server.port=8000
+
+volumes:
+  data:
+  modeles:

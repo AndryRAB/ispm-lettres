@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block titre %}Génération en lot — ISPM Lettres{% endblock %}
+{% block contenu %}
+<h1>Génération en lot</h1>
+<p class="description">Une ligne du fichier = une lettre. Téléchargez le fichier Excel prévu pour le type de lettre, remplissez-le (ou adaptez votre propre tableau : les colonnes sont reconnues par leur intitulé), puis envoyez-le. Vous verrez chaque ligne vérifiée avant de lancer la génération.</p>
+
+{% if erreur %}<p class="alerte">{{ erreur }}</p>{% endif %}
+
+{% if en_cours %}
+<p class="succes">Génération en cours :
+  {% for l in en_cours %}<a href="/lots/{{ l.id }}">{{ l.fichier }} ({{ l.faits }}/{{ l.total }})</a>{{ ', ' if not loop.last }}{% endfor %}
+</p>
+{% endif %}
+
+<form class="etapes-lot" method="post" action="/lots/analyser" enctype="multipart/form-data">
+  <fieldset>
+    <legend>1. Type de lettre</legend>
+    <select name="modele_id" id="modele-lot" required>
+      <option value="">— Choisir —</option>
+      {% for cle, label in categories.items() %}
+        <optgroup label="{{ label }}">
+        {% for m in modeles.values() if m.categorie == cle %}
+          <option value="{{ m.id }}" {{ 'selected' if m.id == modele_choisi }}>{{ m.titre }}</option>
+        {% endfor %}
+        </optgroup>
+      {% endfor %}
+    </select>
+  </fieldset>
+
+  <fieldset>
+    <legend>2. Fichier à remplir</legend>
+    <p class="aide">Colonnes du type choisi, listes déroulantes pour les choix, et un onglet « Aide » qui décrit chaque colonne.</p>
+    <div class="boutons">
+      <a class="btn" id="dl-xlsx" href="#" aria-disabled="true">Télécharger le modèle Excel</a>
+      <a class="btn discret" id="dl-csv" href="#" aria-disabled="true">… ou CSV</a>
+    </div>
+    <ul class="aide" id="colonnes-lot"></ul>
+  </fieldset>
+
+  <fieldset>
+    <legend>3. Envoyer le fichier rempli</legend>
+    <label class="depot" id="depot">
+      <input type="file" name="fichier" accept=".xlsx,.xlsm,.csv,.txt" required>
+      <span>Glissez ici votre fichier <b>.xlsx</b> ou <b>.csv</b>, ou cliquez pour le choisir</span>
+      <small class="aide">{{ max_lignes }} lignes au plus · CSV séparé par « ; » ou « , »</small>
+    </label>
+    <div class="barre-actions"><button class="btn primaire">Vérifier le fichier</button></div>
+  </fieldset>
+</form>
+
+{% if historique_lots %}
+<section class="groupe">
+  <h2>Lots précédents</h2>
+  <table class="registre">
+    <thead><tr><th>Date</th><th>Type de lettre</th><th>Fichier</th><th>Lettres</th><th></th></tr></thead>
+    <tbody>
+    {% for l in historique_lots %}
+      <tr>
+        <td class="date">{{ l.cree_le | jj_mm_aaaa }} {{ l.cree_le[11:16] }}</td>
+        <td>{{ l.titre }}</td>
+        <td class="modele">{{ l.fichier }}</td>
+        <td class="date">{{ l.nb_ok }}{% if l.nb_ignorees %} <span class="aide">({{ l.nb_ignorees }} ignorée{{ 's' if l.nb_ignorees > 1 }})</span>{% endif %}
+          {% if l.mode == 'brouillon' %}<span class="aide"> · brouillons</span>{% endif %}</td>
+        <td class="actions"><a href="/lots/{{ l.id }}">Ouvrir</a>{% if l.mode == 'numeroter' %} · <a href="/historique?lot={{ l.id }}">Registre</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<script>
+const COLONNES = {
+  {% for m in modeles.values() %}
+  {{ m.id | tojson }}: {{ m.champs | map(attribute='label') | list | tojson }},
+  {% endfor %}
+};
+const REQUIS = {
+  {% for m in modeles.values() %}
+  {{ m.id | tojson }}: {{ m.champs | selectattr('requis') | map(attribute='label') | list | tojson }},
+  {% endfor %}
+};
+const sel = document.getElementById("modele-lot");
+function majLiens() {
+  const id = sel.value;
+  for (const [el, ext] of [["dl-xlsx", "xlsx"], ["dl-csv", "csv"]]) {
+    const a = document.getElementById(el);
+    a.href = id ? `/lots/modele/${encodeURIComponent(id)}.${ext}` : "#";
+    a.setAttribute("aria-disabled", id ? "false" : "true");
+  }
+  const ul = document.getElementById("colonnes-lot");
+  ul.innerHTML = id ? COLONNES[id].map((c) => `<li>${c}${REQUIS[id].includes(c) ? " <b class='req'>*</b>" : ""}</li>`).join("") : "";
+}
+sel.addEventListener("change", majLiens);
+majLiens();
+const depot = document.getElementById("depot"), entree = depot.querySelector("input");
+entree.addEventListener("change", () => { if (entree.files[0]) depot.querySelector("span").textContent = entree.files[0].name; });
+["dragover", "dragenter"].forEach((t) => depot.addEventListener(t, (e) => { e.preventDefault(); depot.classList.add("survol"); }));
+["dragleave", "drop"].forEach((t) => depot.addEventListener(t, () => depot.classList.remove("survol")));
+depot.addEventListener("drop", (e) => {
+  e.preventDefault();
+  if (e.dataTransfer.files.length) { entree.files = e.dataTransfer.files; entree.dispatchEvent(new Event("change")); }
+});
+</script>
+{% endblock %}

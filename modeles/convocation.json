@@ -1,0 +1,96 @@
+{
+  "$schema": "./_schema.json",
+  "format": "ispm-gabarit/1",
+  "id": "convocation",
+  "ordre": 20,
+  "titre": "Convocation à une réunion",
+  "description": "Convocation à un conseil, une réunion ou un jury, avec ordre du jour.",
+  "categorie": "admin",
+  "genre": "lettre",
+  "service": "DIR",
+  "libelle": "Convocation — {{ instance }} du {{ date_reunion | date_fr }}",
+  "champs": [
+    {
+      "nom": "destinataire",
+      "label": "Destinataire(s)",
+      "type": "texte_long",
+      "requis": true,
+      "defaut": "Mesdames et Messieurs les membres"
+    },
+    {
+      "nom": "appellation",
+      "label": "Appellation",
+      "defaut": "Madame, Monsieur,",
+      "largeur": "demi"
+    },
+    {
+      "nom": "instance",
+      "label": "Instance / réunion",
+      "requis": true,
+      "largeur": "demi",
+      "suggestions": [
+        "Conseil pédagogique",
+        "Conseil scientifique",
+        "Conseil d'établissement",
+        "Réunion des responsables de mention",
+        "Jury de délibération"
+      ]
+    },
+    {
+      "nom": "date_reunion",
+      "label": "Date",
+      "type": "date",
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "heure",
+      "label": "Heure",
+      "type": "heure",
+      "requis": true,
+      "defaut": "09:00",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "lieu",
+      "label": "Lieu (avec la préposition)",
+      "defaut": "dans la salle de réunion de l'ISPM",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "ordre_du_jour",
+      "label": "Ordre du jour",
+      "type": "texte_long",
+      "requis": true,
+      "aide": "Un point par ligne."
+    },
+    {
+      "nom": "complement",
+      "label": "Paragraphe complémentaire (facultatif)",
+      "type": "texte_long",
+      "ia": true,
+      "aide": "Documents à préparer, consignes particulières…"
+    }
+  ],
+  "destinataire": "{{ destinataire }}",
+  "objet": "Convocation — {{ instance }}",
+  "corps": [
+    "{{ appellation }}",
+    "J'ai l'honneur de vous convier à la réunion du **{{ instance }}** qui se tiendra le **{{ date_reunion | date_fr }} à {{ heure | heure_fr }}**, {{ lieu }}.",
+    "L'ordre du jour est le suivant :",
+    {
+      "liste": "ordre_du_jour"
+    },
+    {
+      "si": "complement",
+      "alors": "{{ complement }}"
+    },
+    "Votre présence est vivement souhaitée.",
+    "Veuillez agréer, {{ appellation.strip().rstrip(',') }}, l'expression de mes salutations distinguées."
+  ],
+  "consigne_ia": "Rédige un court paragraphe complémentaire pour une convocation (documents à apporter, consignes, rappel de ponctualité…). Pas d'appellation ni de formule de politesse.",
+  "exemple": {
+    "instance": "Conseil pédagogique",
+    "ordre_du_jour": "Bilan du premier semestre\nCalendrier des examens\nQuestions diverses"
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.ispm-edu.com/schemas/ispm-gabarit-1.json",
+  "title": "Gabarit de lettre ISPM (ispm-gabarit/1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "titre",
+    "categorie",
+    "service",
+    "corps"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "ispm-gabarit/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,59}$",
+      "description": "Identifiant unique, aussi nom du fichier (ex. attestation-stage)."
+    },
+    "ordre": {
+      "type": "integer",
+      "default": 100,
+      "description": "Position dans la liste de l'accueil (petit = en premier)."
+    },
+    "titre": {
+      "type": "string",
+      "description": "Nom du type de lettre affiché dans l'application."
+    },
+    "description": {
+      "type": "string",
+      "description": "Phrase d'explication sur la page d'accueil."
+    },
+    "categorie": {
+      "enum": [
+        "admin",
+        "rh",
+        "etudiant"
+      ],
+      "description": "admin : lettres administratives ; rh : enseignants et personnel ; etudiant : scolarité."
+    },
+    "genre": {
+      "enum": [
+        "lettre",
+        "attestation",
+        "note"
+      ],
+      "default": "lettre",
+      "description": "lettre : bloc destinataire + objet ; attestation : grand titre centré ; note : titre + « À l'attention de »."
+    },
+    "service": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]{1,12}$",
+      "description": "Code du service dans la référence : N° 001/2026/ISPM/<service>. Chaque service a sa propre numérotation."
+    },
+    "signataire_defaut": {
+      "type": "string",
+      "description": "Identifiant d'un signataire défini dans Paramètres (ex. recteur, dpaq)."
+    },
+    "titre_document": {
+      "type": "string",
+      "description": "Grand titre (attestation, note). Variables autorisées."
+    },
+    "libelle": {
+      "type": "string",
+      "description": "Libellé de la lettre dans le registre. Variables autorisées."
+    },
+    "champs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/champ"
+      },
+      "description": "Champs du formulaire de saisie."
+    },
+    "destinataire": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "description": "Bloc d'adresse (genre lettre), une ligne par élément ou \\n. Variables autorisées."
+    },
+    "objet": {
+      "type": "string",
+      "description": "Objet de la lettre. Variables autorisées."
+    },
+    "corps": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloc"
+          },
+          "minItems": 1
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "Texte de la lettre : une liste de blocs (paragraphe, si, liste, puces)."
+    },
+    "consigne_ia": {
+      "type": "string",
+      "description": "Consigne propre au modèle pour l'assistant IA."
+    },
+    "exemple": {
+      "type": "object",
+      "description": "Valeurs utilisées pour l'aperçu dans l'éditeur de gabarits."
+    }
+  },
+  "$defs": {
+    "champ": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nom",
+        "label"
+      ],
+      "properties": {
+        "nom": {
+          "type": "string",
+          "pattern": "^[a-z_][a-z0-9_]{0,39}$",
+          "description": "Nom technique, utilisé dans le texte : {{ nom }}. Minuscules, chiffres et _."
+        },
+        "label": {
+          "type": "string",
+          "description": "Libellé affiché dans le formulaire."
+        },
+        "type": {
+          "enum": [
+            "texte",
+            "texte_long",
+            "date",
+            "heure",
+            "nombre",
+            "choix"
+          ],
+          "default": "texte",
+          "description": "texte (une ligne), texte_long (plusieurs lignes), date, heure, nombre, choix (liste déroulante)."
+        },
+        "requis": {
+          "type": "boolean",
+          "default": false,
+          "description": "Champ obligatoire pour enregistrer la lettre."
+        },
+        "defaut": {
+          "description": "Valeur proposée. Spéciales : \"@aujourdhui\", \"@annee_universitaire\"."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Valeurs possibles (type choix)."
+        },
+        "suggestions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Propositions d'autocomplétion (type texte)."
+        },
+        "aide": {
+          "type": "string",
+          "description": "Petit texte d'aide sous le champ."
+        },
+        "ia": {
+          "type": "boolean",
+          "default": false,
+          "description": "Affiche les boutons de l'assistant IA (texte_long uniquement)."
+        },
+        "largeur": {
+          "enum": [
+            "pleine",
+            "demi",
+            "tiers"
+          ],
+          "default": "pleine",
+          "description": "Largeur dans le formulaire."
+        }
+      }
+    },
+    "blocs": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/bloc"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloc"
+          }
+        }
+      ]
+    },
+    "bloc": {
+      "description": "Paragraphe (texte), bloc conditionnel, liste issue d'un champ ou liste fixe.",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Paragraphe. {{ champ }}, **gras**, *italique*, \\n pour un saut de ligne."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "si"
+          ],
+          "properties": {
+            "si": {
+              "type": "string",
+              "description": "Nom du champ testé : bloc « alors » s'il est rempli, « sinon » s'il est vide."
+            },
+            "egal": {
+              "type": "string",
+              "description": "Teste plutôt une valeur précise du champ."
+            },
+            "different": {
+              "type": "string",
+              "description": "Teste que le champ ne vaut pas cette valeur."
+            },
+            "alors": {
+              "$ref": "#/$defs/blocs"
+            },
+            "sinon": {
+              "$ref": "#/$defs/blocs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "liste"
+          ],
+          "properties": {
+            "liste": {
+              "type": "string",
+              "description": "Champ dont chaque ligne devient une puce."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "puces"
+          ],
+          "properties": {
+            "puces": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Puces fixes (variables autorisées)."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

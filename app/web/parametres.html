@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block titre %}Paramètres — ISPM Lettres{% endblock %}
+{% block contenu %}
+<h1>Paramètres</h1>
+{% if ok %}<p class="succes">Paramètres enregistrés.</p>{% endif %}
+
+<form method="post" action="/parametres" enctype="multipart/form-data" class="parametres">
+  <fieldset class="grille">
+    <legend>Établissement (en-tête et pied de page)</legend>
+    <label class="l-pleine">Nom de l'établissement<input name="institution_nom" value="{{ p.institution_nom }}"></label>
+    <label class="l-tiers">Sigle<input name="institution_sigle" value="{{ p.institution_sigle }}"></label>
+    <label class="l-tiers">Ville (lieu de signature)<input name="ville" value="{{ p.ville }}"></label>
+    <label class="l-tiers">Couleur de la charte<input type="color" name="couleur" value="{{ p.couleur }}"></label>
+    <label class="l-pleine">Devise ou sous-titre (facultatif)<input name="institution_devise" value="{{ p.institution_devise }}"></label>
+    <label class="l-pleine">Adresse postale<input name="adresse" value="{{ p.adresse }}" placeholder="Lot …, Antananarivo 101"></label>
+    <label class="l-tiers">Téléphone<input name="telephone" value="{{ p.telephone }}"></label>
+    <label class="l-tiers">E-mail<input name="email" value="{{ p.email }}"></label>
+    <label class="l-tiers">Site web<input name="site" value="{{ p.site }}"></label>
+  </fieldset>
+
+  <fieldset class="grille">
+    <legend>Logo</legend>
+    <div class="l-pleine logo-zone">
+      {% if logo_present %}<img src="/logo" alt="Logo actuel">{% endif %}
+      <span class="aide">{{ 'Logo téléversé.' if logo_televerse else 'Logo ISPM fourni avec l’application.' }}</span>
+      <label>Remplacer par un PNG (fond transparent de préférence)<input type="file" name="logo" accept="image/png"></label>
+      {% if logo_televerse %}<label class="case"><input type="checkbox" name="supprimer_logo" value="1"> Revenir au logo par défaut</label>{% endif %}
+    </div>
+  </fieldset>
+
+  <fieldset class="grille">
+    <legend>Numérotation</legend>
+    <label class="l-pleine">Format de la référence
+      <input name="format_reference" value="{{ p.format_reference }}">
+      <small class="aide">Variables : <code>{num:03d}</code> numéro sur 3 chiffres, <code>{annee}</code>, <code>{service}</code> (DIR, RH ou SCOL selon le modèle). La numérotation repart à 1 chaque année et pour chaque service.</small>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Signataires</legend>
+    <p class="aide">Le <b>titre</b> s'imprime au-dessus de la signature ; la <b>fonction</b> s'insère dans « Je soussigné, …, <i>fonction</i>, atteste… ». L'identifiant sert aux modèles (<code>recteur</code>, <code>dpaq</code>). Ajoutez une ligne pour un nouveau signataire ; videz le nom pour en retirer un.</p>
+    <table class="signataires">
+      <thead><tr><th>Identifiant</th><th>Civilité</th><th>Nom</th><th>Titre (signature)</th><th>Fonction (dans le texte)</th></tr></thead>
+      <tbody>
+      {% for s in p.signataires + [{'id':'','titre':'','nom':'','fonction':'','civilite':'Monsieur'}] %}
+        <tr>
+          <td><input name="sig_id" value="{{ s.id }}" size="8"></td>
+          <td><select name="sig_civilite">{% for c in ['Monsieur','Madame'] %}<option {{ 'selected' if s.civilite == c }}>{{ c }}</option>{% endfor %}</select></td>
+          <td><input name="sig_nom" value="{{ s.nom }}"></td>
+          <td><input name="sig_titre" value="{{ s.titre }}"></td>
+          <td><textarea name="sig_fonction" rows="2">{{ s.fonction }}</textarea></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </fieldset>
+
+  <fieldset>
+    <legend>Droits par groupe</legend>
+    {% if auth_mode == 'authentik' %}
+    <p class="aide">Les groupes viennent du portail ({{ portail_url }}) : le nom doit être écrit exactement comme dans Authentik. L'accès à l'application elle-même se règle dans Authentik ; ce tableau règle ce que chaque groupe peut faire <i>dans</i> Lettres. Un utilisateur membre de plusieurs groupes cumule leurs droits. Videz un nom pour retirer la ligne.</p>
+    {% else %}
+    <p class="aide">Mode de connexion local (un seul compte, tous les droits) : ce tableau ne servira qu'une fois l'application placée derrière le portail Authentik (<code>AUTH_MODE=authentik</code>).</p>
+    {% endif %}
+    <table class="droits">
+      <thead><tr><th>Groupe</th><th>Tout<br>(admin)</th>
+        {% for k, v in categories.items() %}<th>{{ v.split(' —')[0] }}</th>{% endfor %}
+        {% for k, v in permissions.items() %}<th>{{ v }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for nom, regle in (p.droits.items() | list) + [('', {})] %}
+        {% set i = loop.index0 %}
+        <tr>
+          <td><input name="droit_groupe_{{ i }}" value="{{ nom }}" placeholder="Nom du groupe"></td>
+          <td><input type="checkbox" name="droit_{{ i }}_admin" {{ 'checked' if regle.admin }}></td>
+          {% for k in categories %}<td><input type="checkbox" name="droit_{{ i }}_cat_{{ k }}" {{ 'checked' if k in (regle.categories or []) }}></td>{% endfor %}
+          {% for k in permissions %}<td><input type="checkbox" name="droit_{{ i }}_{{ k }}" {{ 'checked' if regle[k] }}></td>{% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <input type="hidden" name="droits_presents" value="1">
+  </fieldset>
+
+  <div class="barre-actions"><button class="btn primaire">Enregistrer</button></div>
+</form>
+
+<p class="aide">Les types de lettres se gèrent dans la page <a href="/modeles">Modèles</a> ({{ modeles | length }} modèles chargés).</p>
+{% endblock %}

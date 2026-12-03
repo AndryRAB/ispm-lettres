@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block titre %}{{ m.titre }} — ISPM Lettres{% endblock %}
+{% block classe_main %}editeur{% endblock %}
+{% block contenu %}
+<section class="colonne-form">
+  <div class="fil"><a href="/">← Modèles</a>{% if lettre %} · <a href="/lettres/{{ lettre.id }}">{{ lettre.reference }}</a>{% endif %}</div>
+  <h1>{{ m.titre }}{% if lettre %} <small>— modification</small>{% endif %}</h1>
+  <p class="description">{{ m.description }}{% if not lettre and droits.peut('lots') %} · <a href="/lots?modele={{ m.id }}">Plusieurs lettres d'un coup depuis Excel →</a>{% endif %}</p>
+
+  {% if erreurs %}
+  <p class="alerte">Champs obligatoires à compléter : {{ erreurs | join(', ') }}.</p>
+  {% endif %}
+
+  <form id="form-lettre" method="post" action="{{ '/lettres/' ~ lettre.id if lettre else '/lettres' }}">
+    <input type="hidden" name="modele_id" value="{{ m.id }}">
+    {% if lettre %}<input type="hidden" name="lettre_id" value="{{ lettre.id }}">{% endif %}
+
+    <fieldset class="grille">
+      <legend>Lettre</legend>
+      <label class="l-demi">Date de la lettre
+        <input type="date" name="date_lettre" value="{{ valeurs.date_lettre }}" required>
+      </label>
+      <label class="l-demi">Signataire
+        <select name="signataire">
+          {% for s in parametres.signataires %}
+            <option value="{{ s.id }}" {{ 'selected' if s.id == valeurs.signataire }}>{{ s.titre }} — {{ s.nom }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset class="grille">
+      <legend>Contenu</legend>
+      {% for c in m.champs %}
+      {% set v = valeurs.get(c.nom, '') %}
+      <label class="l-{{ c.largeur }}"><span>{{ c.label }}{% if c.requis %}<b class="req"> *</b>{% endif %}</span>
+        {% if c.type == 'texte_long' %}
+          <textarea name="{{ c.nom }}" rows="{{ 9 if c.ia else 4 }}" {{ 'required' if c.requis }}>{{ v }}</textarea>
+        {% elif c.type == 'choix' %}
+          <select name="{{ c.nom }}" {{ 'required' if c.requis }}>
+            {% if not c.requis %}<option value=""></option>{% endif %}
+            {% for o in c.options %}<option {{ 'selected' if o == v }}>{{ o }}</option>{% endfor %}
+          </select>
+        {% elif c.type == 'date' %}
+          <input type="date" name="{{ c.nom }}" value="{{ v }}" {{ 'required' if c.requis }}>
+        {% elif c.type == 'heure' %}
+          <input type="time" name="{{ c.nom }}" value="{{ v }}" {{ 'required' if c.requis }}>
+        {% elif c.type == 'nombre' %}
+          <input type="number" step="any" name="{{ c.nom }}" value="{{ v }}" {{ 'required' if c.requis }}>
+        {% else %}
+          <input name="{{ c.nom }}" value="{{ v }}" {{ 'required' if c.requis }}
+                 {% if c.suggestions %}list="dl-{{ c.nom }}"{% endif %} autocomplete="off">
+          {% if c.suggestions %}
+          <datalist id="dl-{{ c.nom }}">{% for s in c.suggestions %}<option value="{{ s }}">{% endfor %}</datalist>
+          {% endif %}
+        {% endif %}
+        {% if c.aide %}<small class="aide">{{ c.aide }}</small>{% endif %}
+      </label>
+      {% if c.ia and ia_active %}
+      <div class="outils-ia l-pleine" data-champ="{{ c.nom }}">
+        <input class="consigne" placeholder="Consigne pour l'IA (facultatif) : ex. « demander un report de la date de soutenance »">
+        <div class="boutons">
+          <button type="button" class="btn ia" data-action="rediger">✦ Rédiger</button>
+          <button type="button" class="btn" data-action="reformuler">Reformuler</button>
+          <button type="button" class="btn" data-action="corriger">Corriger</button>
+          <button type="button" class="btn" data-action="raccourcir">Raccourcir</button>
+          <button type="button" class="btn discret annuler" hidden>↶ Annuler</button>
+          <span class="etat"></span>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </fieldset>
+
+    <details class="personnaliser" {{ 'open' if corps_perso }}>
+      <summary>Retoucher le texte final à la main</summary>
+      <p class="aide">Le texte ci-dessous remplace celui du modèle. Laissez vide pour revenir au texte généré automatiquement.</p>
+      <div class="boutons">
+        <button type="button" class="btn" id="charger-corps">Charger le texte généré</button>
+        <button type="button" class="btn discret" id="vider-corps">Revenir au modèle</button>
+      </div>
+      <textarea name="corps_personnalise" id="corps_personnalise" rows="14">{{ corps_perso }}</textarea>
+    </details>
+
+    <div class="barre-actions">
+      <button class="btn primaire">{{ 'Enregistrer les modifications' if lettre else 'Enregistrer et numéroter' }}</button>
+      <button type="button" class="btn" data-brouillon="pdf">Brouillon PDF</button>
+      <button type="button" class="btn" data-brouillon="docx">Brouillon Word</button>
+    </div>
+  </form>
+</section>
+
+<section class="colonne-apercu">
+  <div class="cadre-apercu"><iframe id="apercu" title="Aperçu de la lettre"></iframe></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/editeur.js"></script>{% endblock %}

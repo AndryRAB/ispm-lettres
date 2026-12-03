@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titre %}Modèles — ISPM Lettres{% endblock %}
+{% block contenu %}
+<div class="entete-page">
+  <h1>Modèles de lettres</h1>
+  <div class="boutons">
+    <a class="btn primaire" href="/modeles/nouveau">＋ Nouveau modèle</a>
+    <label class="btn" for="importer">Importer un fichier JSON</label>
+    <input type="file" id="importer" accept=".json,application/json" hidden>
+    <form method="post" action="/modeles/recharger"><button class="btn discret" title="Relire le dossier modeles/ du serveur">Relire le dossier</button></form>
+  </div>
+</div>
+<p class="description">Chaque type de lettre est un gabarit JSON : ses champs de saisie et son texte. Créez-en un depuis le gabarit vierge, dupliquez un modèle proche, importez un fichier{% if ia_active %}, ou laissez l'IA le construire à partir d'une lettre existante{% endif %}.</p>
+
+{% if ok == 'supprime' %}<p class="succes">Modèle supprimé (une copie est conservée dans <code>data/corbeille-modeles/</code>).</p>{% endif %}
+{% if ok == 'enregistre' %}<p class="succes">Modèle enregistré.</p>{% endif %}
+
+{% if erreurs_chargement %}
+<div class="alerte">
+  <b>Fichiers écartés au chargement :</b>
+  <ul>{% for f, errs in erreurs_chargement.items() %}<li><code>{{ f }}</code> — {{ errs | join(' ; ') }}</li>{% endfor %}</ul>
+  Corrigez-les sur le serveur puis cliquez sur « Relire le dossier ».
+</div>
+{% endif %}
+
+<table class="registre">
+  <thead><tr><th>Modèle</th><th>Catégorie</th><th>Service</th><th>Champs</th><th></th></tr></thead>
+  <tbody>
+  {% for m in modeles.values() %}
+    <tr>
+      <td><a href="/nouvelle/{{ m.id }}"><b>{{ m.titre }}</b></a><br><code class="aide">{{ m.id }}</code></td>
+      <td class="modele"><span class="cat cat-{{ m.categorie }}">{{ categories[m.categorie] }}</span></td>
+      <td class="ref">{{ m.service }}</td>
+      <td class="date">{{ m.champs | length }}</td>
+      <td class="actions">
+        <a href="/modeles/{{ m.id }}/editer">Modifier</a> ·
+        <a href="/modeles/nouveau?depuis={{ m.id }}">Dupliquer</a> ·
+        <a href="/modeles/{{ m.id }}/json">Exporter</a> ·
+        {% if droits.peut('lots') %}<a href="/lots?modele={{ m.id }}">En lot</a> ·{% endif %}
+        <form method="post" action="/modeles/{{ m.id }}/supprimer" class="en-ligne"
+              onsubmit="return confirm('Supprimer le modèle « {{ m.titre }} » ? Les lettres déjà enregistrées restent dans le registre.')">
+          <button class="lien danger">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById("importer").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  sessionStorage.setItem("gabarit-import", await f.text());
+  location.href = "/modeles/nouveau?import=1";
+});
+</script>
+{% endblock %}

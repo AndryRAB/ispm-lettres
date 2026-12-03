@@ -1,0 +1,48 @@
+{
+  "$schema": "./_schema.json",
+  "format": "ispm-gabarit/1",
+  "id": "note-de-service",
+  "ordre": 30,
+  "titre": "Note de service",
+  "description": "Note interne au personnel enseignant et administratif.",
+  "categorie": "admin",
+  "genre": "note",
+  "service": "DIR",
+  "titre_document": "Note de service",
+  "libelle": "Note de service — {{ objet }}",
+  "champs": [
+    {
+      "nom": "destinataires",
+      "label": "À l'attention de",
+      "defaut": "L'ensemble du personnel enseignant et administratif",
+      "suggestions": [
+        "L'ensemble du personnel enseignant et administratif",
+        "Les enseignants permanents et vacataires",
+        "Les responsables de mention",
+        "Le personnel administratif"
+      ]
+    },
+    {
+      "nom": "objet",
+      "label": "Objet",
+      "requis": true
+    },
+    {
+      "nom": "corps",
+      "label": "Contenu de la note",
+      "type": "texte_long",
+      "requis": true,
+      "ia": true
+    }
+  ],
+  "destinataire": "**À l'attention de :** {{ destinataires }}",
+  "objet": "{{ objet }}",
+  "corps": [
+    "{{ corps }}"
+  ],
+  "consigne_ia": "Rédige le contenu d'une note de service interne : ton direct et administratif, informations précises, sans appellation ni formule de politesse. Termine si utile par « Le respect de la présente note est de rigueur. » ou une phrase équivalente.",
+  "exemple": {
+    "objet": "Dépôt des sujets d'examen",
+    "corps": "Les sujets d'examen du premier semestre sont à déposer au plus tard le **15 décembre**.\n\nLe respect de la présente note est de rigueur."
+  }
+}

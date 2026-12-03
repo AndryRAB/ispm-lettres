@@ -1,0 +1,108 @@
+{
+  "$schema": "./_schema.json",
+  "format": "ispm-gabarit/1",
+  "id": "attestation-travail",
+  "ordre": 40,
+  "titre": "Attestation de travail",
+  "description": "Atteste qu'un enseignant ou un agent exerce (ou a exercé) ses fonctions à l'ISPM.",
+  "categorie": "rh",
+  "genre": "attestation",
+  "service": "RH",
+  "signataire_defaut": "recteur",
+  "titre_document": "Attestation de travail",
+  "libelle": "Attestation de travail — {{ nom | nom }} {{ prenoms }}",
+  "champs": [
+    {
+      "nom": "civilite",
+      "label": "Civilité",
+      "type": "choix",
+      "options": [
+        "Monsieur",
+        "Madame"
+      ],
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "nom",
+      "label": "Nom",
+      "requis": true,
+      "largeur": "tiers"
+    },
+    {
+      "nom": "prenoms",
+      "label": "Prénoms",
+      "largeur": "tiers"
+    },
+    {
+      "nom": "cin",
+      "label": "N° CIN (facultatif)",
+      "largeur": "demi"
+    },
+    {
+      "nom": "fonction",
+      "label": "Fonction",
+      "requis": true,
+      "largeur": "demi",
+      "suggestions": [
+        "Enseignant permanent",
+        "Enseignant vacataire",
+        "Responsable de mention",
+        "Secrétaire",
+        "Agent administratif",
+        "Comptable"
+      ]
+    },
+    {
+      "nom": "affectation",
+      "label": "Affectation / mention (facultatif)",
+      "suggestions": [
+        "ESIIA",
+        "IGGLIA",
+        "IMTICIA",
+        "ISAIA",
+        "Direction de la Pédagogie et de l'Assurance Qualité",
+        "Scolarité"
+      ]
+    },
+    {
+      "nom": "date_debut",
+      "label": "En fonction depuis le",
+      "type": "date",
+      "requis": true,
+      "largeur": "demi"
+    },
+    {
+      "nom": "date_fin",
+      "label": "Jusqu'au (vide = toujours en fonction)",
+      "type": "date",
+      "largeur": "demi"
+    },
+    {
+      "nom": "complement",
+      "label": "Mention complémentaire (facultatif)",
+      "type": "texte_long",
+      "ia": true
+    }
+  ],
+  "corps": [
+    {
+      "si": "date_fin",
+      "alors": "Je soussigné{{ gs.e }}, **{{ signataire.nom }}**, {{ signataire.fonction }}, atteste par la présente que {{ civilite }} **{{ nom | nom }}{% if prenoms %} {{ prenoms }}{% endif %}**{% if cin %}, titulaire de la CIN n° {{ cin }},{% endif %} a exercé les fonctions **{{ fonction | de }}**{% if affectation %} ({{ affectation }}){% endif %} au sein de notre établissement du {{ date_debut | date_fr }} au {{ date_fin | date_fr }}.",
+      "sinon": "Je soussigné{{ gs.e }}, **{{ signataire.nom }}**, {{ signataire.fonction }}, atteste par la présente que {{ civilite }} **{{ nom | nom }}{% if prenoms %} {{ prenoms }}{% endif %}**{% if cin %}, titulaire de la CIN n° {{ cin }},{% endif %} exerce les fonctions **{{ fonction | de }}**{% if affectation %} ({{ affectation }}){% endif %} au sein de notre établissement depuis le {{ date_debut | date_fr }} jusqu'à ce jour."
+    },
+    {
+      "si": "complement",
+      "alors": "{{ complement }}"
+    },
+    "En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit."
+  ],
+  "consigne_ia": "Rédige une ou deux phrases complémentaires pour une attestation de travail (ex. qualité du service, assiduité), uniquement à partir des informations données.",
+  "exemple": {
+    "civilite": "Madame",
+    "nom": "Rakoto",
+    "prenoms": "Voahangy",
+    "fonction": "Enseignante vacataire",
+    "date_debut": "2019-10-01"
+  }
+}

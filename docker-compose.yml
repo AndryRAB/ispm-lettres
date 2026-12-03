@@ -1,0 +1,24 @@
+services:
+  lettres:
+    build: .
+    image: ispm-lettres:latest
+    container_name: ispm-lettres
+    restart: unless-stopped
+    env_file: .env
+    # Même UID que l'utilisateur « andry » du VPS, pour que ./data reste lisible et sauvegardable.
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./data:/app/data        # base SQLite, logo, archives des lots
+      - ./modeles:/app/modeles  # gabarits JSON modifiables sans reconstruire l'image
+    # Le Traefik du VPS tourne en mode « host » : il joint le conteneur directement,
+    # sans réseau partagé. Aucun port n'est publié : l'application n'est accessible que par Traefik.
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.ispm-lettres.rule=Host(`${DOMAINE:?Renseignez DOMAINE dans .env}`)
+      - traefik.http.routers.ispm-lettres.entrypoints=websecure
+      - traefik.http.routers.ispm-lettres.tls.certresolver=letsencrypt
+      - traefik.http.routers.ispm-lettres.middlewares=${TRAEFIK_MIDDLEWARES:-authentik@docker}
+      - traefik.http.services.ispm-lettres.loadbalancer.server.port=8000
+    # Pour un essai local sans Traefik, décommentez :
+    # ports:
+    #   - "127.0.0.1:8000:8000"

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titre %}ISPM Lettres{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="{% block classe_body %}{% endblock %}">
+<header class="barre">
+  <a class="marque" href="/">
+    {% if logo_present %}<img src="/logo" alt="">{% else %}<span class="pastille">ISPM</span>{% endif %}
+    <span>Lettres</span>
+  </a>
+  <nav>
+    <a href="/" class="{{ 'actif' if request.url.path == '/' }}">Nouvelle lettre</a>
+    {% if droits and droits.peut('lots') %}<a href="/lots" class="{{ 'actif' if request.url.path.startswith('/lots') }}">En lot</a>{% endif %}
+    <a href="/historique" class="{{ 'actif' if request.url.path.startswith('/historique') }}">Registre</a>
+    {% if droits and droits.peut('modeles') %}<a href="/modeles" class="{{ 'actif' if request.url.path.startswith('/modeles') }}">Modèles</a>{% endif %}
+    {% if droits and droits.peut('parametres') %}<a href="/parametres" class="{{ 'actif' if request.url.path.startswith('/parametres') }}">Paramètres</a>{% endif %}
+    <span class="utilisateur" title="{{ droits.groupes | join(', ') if droits else '' }}">
+      {% if auth_mode == 'authentik' %}<a href="{{ portail_url }}" class="discret">Portail</a>{% endif %}
+      <span class="qui">{{ droits.affichage if droits else '' }}</span>
+      <a href="{{ deconnexion_url }}" class="discret">Déconnexion</a>
+    </span>
+  </nav>
+</header>
+<main class="{% block classe_main %}page{% endblock %}">
+{% block contenu %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>
