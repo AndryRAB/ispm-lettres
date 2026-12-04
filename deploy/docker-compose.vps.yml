@@ -23,6 +23,13 @@ services:
       - traefik.http.routers.ispm-lettres.tls.certresolver=letsencrypt
       - traefik.http.routers.ispm-lettres.middlewares=authentik@docker
       - traefik.http.services.ispm-lettres.loadbalancer.server.port=8000
+      # Fichiers statiques (CSS, JS, logo ISPM) publics : le portail affiche ce logo
+      # sur sa page de connexion, avant toute authentification.
+      - traefik.http.routers.ispm-lettres-static.rule=Host(`${DOMAINE:-lettres.raboanary.me}`) && PathPrefix(`/static/`)
+      - traefik.http.routers.ispm-lettres-static.priority=5000
+      - traefik.http.routers.ispm-lettres-static.entrypoints=websecure
+      - traefik.http.routers.ispm-lettres-static.tls.certresolver=letsencrypt
+      - traefik.http.routers.ispm-lettres-static.service=ispm-lettres
 
 volumes:
   data:
